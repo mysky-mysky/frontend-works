@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>我的作品集  第二天重写版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family:'Segoe UI',Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f4f4f4;
+        }
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px 0;
+            text-align:center;
+        }
+        header h1 {
+            margin-bottom: 10px;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+            transition: color 0.3s;
+        }
+        nav a:hover {
+            color: #ffd700;  /* 悬停变金色 */
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        section {
+            background-color: white;
+            margin: 30px 0;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        section h2 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+            border-left: 4px solid #ffd700;
+            padding-left: 15px;
+        }
+        .card-container {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .card {
+            flex: 1;
+            min-width: 300px;
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+        .card-content {
+            padding: 20px;
+        }
+        .card h3 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            font-family: inherit;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        button {
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #ffd700;
+            color: #2c3e50;
+        }
+        footer {
+            background-color: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+        }
+        footer a {
+            color: #ffd700;
+            text-decoration: none;
+        }
+        @media(max-width: 768px) {
+            section {padding: 20px;}
+            .card-container {gap: 20px;}
+        }
+    </style>
+</head>
+
+<body>
+<header>
+    <h1>张三</h1>
+    <nav>
+        <a href="#">首页</a>
+        <a href="#">作品</a>
+        <a href="#">联系</a>
+    </nav>
+
+</header>
+<div class="container">
+    <section>
+        <h2>关于我</h2>
+        <p>我是一名热爱前端开发的初学者,正在系统学习HTML,CSS,JavaScript,这是作品</p>
+        <p>目前已经掌握了HTML基础标签,CSS盒模型,Flex布局,下一步将学习JavaScript</p>
+    </section>
+    <section>
+        <h2>我的作品</h2>
+        <div class="card-container">
+            <div class="card">
+                <img src="http://picsum.photos/400/250?random=1" alt="项目一">
+                <div class="card-content">
+                    <h3>个人介绍页</h3>
+                    <p>第一天的联系,纯HTML结构,包含标题,段落,列表,图片,链接</p>
+                </div>
+            </div>
+            <div class="card">
+                <img src="http://picsum.photos/400/250?random=2" alt="项目二">
+                <div class="card-content">
+                    <h3>用户注册表单</h3>
+                    <p>包含文本框,密码框,单选按钮,复选框,下拉框,多行输入框</p>
+                </div>
+            </div>
+            <div class="card">
+                <img src="http://picsum.photos/400/250?random=3" alt="项目三">
+                <div class="card-content">
+                    <h3>响应式作品集</h3>
+                    <p>这个页面本身就是作品,Flex布局+响应式,手机电脑自适应</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section>
+        <h2>联系我</h2>
+        <form>
+            <div class="form-group">
+                <label for="name">姓名</label>
+                <input type="text" id="name" name="name" placeholder="请输入姓名" required>
+            </div>
+            <div class="form-group">
+                <label for="email">邮箱</label>
+                <input type="email" id="email" name="email" placeholder="请输入邮箱" required>
+            </div>
+            <div class="form-group">
+                <label for="message">留言</label>
+                <textarea id="message" name="message" placeholder="请输入留言" required></textarea>
+            </div>
+            <button type="submit">发送留言</button>
+        </form>
+    </section>
+</div>
+
+<footer>
+    <p>&copy;2025 我的作品集 | 设计的初衷: 学以致用, 手写每一行代码</p>
+    <p>
+        <a href="#">GitHub</a> |
+        <a href="#">Twitter</a> |
+        <a href="#">个人博客</a>
+    </p>
+</footer>
+
+</body>
+</html>

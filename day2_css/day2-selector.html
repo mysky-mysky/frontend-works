@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CSS选择器</title>
+    <style>
+        p {
+            color: blue;
+        }
+        .highlight {
+            background-color: yellow;
+        }
+        #title {
+            font-size: 28px;
+            color: red;
+        }
+        div p {
+            font-style: italic;
+        }
+        .parent > .child {
+            border: 1px solid black;
+        }
+    </style>
+</head>
+<body>
+    <h1 id="title">这是id选择器</h1>
+    <p class="highlight">这是类选择器:黄色背景</p>
+    <p>这是元素选择器:蓝色蚊子</p>
+    <div>
+        <p>后代选择器:div里的p,斜体</p>
+        <div class="parent">
+            <div class="child">子选择器:有边框</div>
+        </div>
+    </div>
+</body>
+</html>

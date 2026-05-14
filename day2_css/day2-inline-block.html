@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>块级 vs 行内</title>
+    <style>
+        .block-demo div{
+            background-color: lightcoral;
+            padding: 10px;
+            margin: 5px;
+        }
+        .inline-demo span{
+            background-color: lightgreen;
+            padding: 10px;
+            margin: 5px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="block-demo">
+        <h3>块级元素:独占一行</h3>
+        <div>div1</div>
+        <div>div2</div>
+        <div>div3</div>
+    </div>
+    <div class="inline-demo">
+        <h3>行内元素:拍成一行</h3>
+        <span>span1</span>
+        <span>span2</span>
+        <span>span3</span>
+    </div>
+</body>
+</html>

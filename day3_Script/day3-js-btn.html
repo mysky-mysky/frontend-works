@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>JS基础-点击事件</title>
+</head>
+<body>
+    <h1>点击按钮测试</h1>
+    <button id="myBtn">点我</button>
+    <p id="message">原来的文字</p>
+
+    <script>
+        // 找到按钮
+        let btn = document.getElementById("myBtn")
+        let msg = document.getElementById("message")
+
+        // 定义点击时要做什么
+        function handleClick() {
+            msg.innerHTML = "按钮被点了,文字变了";
+            alert("你点击了按钮");
+        }
+
+        // 把函数绑定到按钮
+        btn.onclick = handleClick;
+    </script>
+</body>
+</html>

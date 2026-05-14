@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!--匹配手机-->
+    <title>待办事项|第四天</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f4;
+            padding: 30px 20px;
+        }
+        .todo-app {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 25px;
+        }
+        .input-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        #taskInput {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+        #addBtn {
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            padding: 0 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        #addBtn:hover {
+            background-color: #ffd700;
+            color: #2c3e50;
+        }
+        .task-list {
+            list-style: none;
+            margin-bottom: 25px;
+        }
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            transition: background-color 0.2s;
+        }
+        .task-item:hover {
+            background-color: #f0f0f0;
+        }
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        .task-text {
+            flex: 1;
+            font-size: 16px;
+        }
+        .task-text.completed {
+            text-decoration: line-through;
+            color: #999;
+        }
+        .delete-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .stats {
+            text-align: center;
+            padding-top: 15px;
+            border-top: 2px solid #eee;
+            color: #666;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="todo-app">
+        <h1>--待办事项--</h1>
+        <div class="input-area">
+             <div class="input-row">
+                <input type="text" id="taskInput" placeholder="写个新任务" autocomplete="off">
+                <button id="addBtn">添加</button>
+            </div>
+            <div class="button-group">
+                <button id="loadBtn">加载提示</button>
+            </div>
+        </div>
+        <ul class="task-list" id="taskList">
+            <!-- 任务会动态添加到这里 -->
+        </ul>
+        <div style="text-align:center; margin-bottom:15px;">
+            <button id="clearCompletedBtn" style="background-color:#e73c3c;
+            color:white;border:none;padding:8px 20px;border-radius:8px;
+            cursor:pointer;">清空已完成</button>
+        </div>
+        <div class="task" id="stats"></div>
+    </div>
+
+    <script>
+        // 加载本地数据:每个任务是{text:任务,completed:false}
+        let saved = localStorage.getItem("myTodos");  // 从本地取文件
+        let tasks = [];
+        if (saved) {  // 如果取出来内容
+            tasks = JSON.parse(saved);  // 先转为数组再赋值给tasks
+        } else {  // 如果没内容
+            tasks = [  // 就重新定义新内容
+                {text: "学习HTML", completed:true},
+                {text: "学习CSS", completed:true},
+                {text: "学习JavaScript", completed:false},
+                {text: "做一个待办应用", completed:false}
+            ];
+        }
+
+
+        // 获取页面元素
+        let taskInput = document.getElementById("taskInput");
+        let addBtn = document.getElementById("addBtn");
+        let taskList = document.getElementById("taskList");
+        let stats = document.getElementById("stats");
+
+        // 添加任务函数
+        function addTask() {
+            let text = taskInput.value.trim();
+            if (text === "") {
+                alert("请输入任务");
+                return;
+            }
+
+            // 添加到数组
+            tasks.push({
+                text: text,
+                completed: false
+            });
+
+            // 清空输入框
+            taskInput.value="";
+
+            // 重新渲染列表
+            render();
+        }
+
+        //删除任务函数
+        function deleteTask(index) {
+            tasks.splice(index, 1); // 从数组中删除
+            render();  // 重新渲染
+        }
+
+        //切换(完成/未完成)函数
+        function toggleTask(index) {
+            tasks[index].completed = !tasks[index].completed;
+            render();
+        }
+
+        // 核心渲染函数(把数组里的任务画到页面上)
+        function render() {
+            // 清空列表
+            taskList.innerHTML = "";
+            let completedCount = 0;  // 定义一个完成任务数量的变量
+
+            // 循环所有任务
+            for (let i=0; i<tasks.length; i++) {  // 从第0个开始,只要小于总数,就一直下去
+                let task = tasks[i];  // 取出当前这个任务
+                if (task.completed) {  // 如果当前这个任务完成
+                    completedCount++;  // 就加到完成数量的变量里
+                }
+
+                // 创建li容器
+                let li = document.createElement("li");  // 创建一个li容器
+                li.className = "task-item";  // 类名叫task-item
+
+                // 创建复选框
+                let checkbox = document.createElement("input");  // 创建一个input标签
+                checkbox.type = "checkbox";  // 类型是checkbox
+                checkbox.className = "task-checkbox";  //类名叫task-checkbox
+                checkbox.checked = task.completed;  // 如果任务完成,就标记为完成
+                checkbox.onclick = (function(index) {  // 给复选框绑定一个函数toggle task
+                    return function() {toggleTask(index);}  // 执行第index个任务
+                })(i);
+
+                // 文字span(透明的盒子)
+                let span = document.createElement("span");  // 创建一个span标签
+                span.className = "task-text";  // 起个类名:task-text
+                if (task.completed) {  // 如果这个任务完成了
+                    span.classList.add("completed");  // 就给span加个completed的类
+                }
+                span.innerText = task.text;  // 把任务的文字,填到标签里
+
+                // 删除按钮
+                let delBtn = document.createElement("button");  //创建删除按钮(删除任务用)
+                delBtn.innerText = "删除";  // 显示删除二字
+                delBtn.className = "delete-btn";  // 创建一个类名,叫delete-ben
+                delBtn.onclick = (function(index) {  // (给删除)绑定一个函数delete task
+                    return function() {deleteTask(index);};  //调用函数,删除第几个任务
+                })(i);
+
+                // 把复选框,文字,删除按钮放到li里,再把li放到任务列表容器
+                li.appendChild(checkbox);
+                li.appendChild(span);
+                li.appendChild(delBtn);
+                taskList.appendChild(li);
+
+            }
+
+            // 更新统计信息
+            stats.innerText = `总共:${tasks.length} 已完成:${completedCount}`;
+
+            // 保存到localStorage
+            localStorage.setItem("myTodos", JSON.stringify(tasks));
+        }
+
+        // 清除已完成任务:保留未完成的任务
+        function clearCompleted() {  
+            let newTasks = [];  // 建立一个空数组
+            for (let i=0; i<tasks.length; i++) {  // 从头开始遍历
+                if (!tasks[i].completed) {  // 如果第i个没完成
+                    newTasks.push(tasks[i]);}  // 就加入到新数组里
+            }
+            tasks = newTasks;  // 旧任务换成新数组
+            render();  //刷新一下
+        }
+
+        // 获取清空按钮并绑定事件
+        let clearBtn = document.getElementById("clearCompletedBtn");  // 获取清空按钮
+        if (clearBtn) {  // 如果按钮存在
+            clearBtn.onclick = clearCompleted;  // 清空按钮就绑定:清除已完成任务函数
+        }
+
+        // 添加按钮,绑定add task,回车添加
+        addBtn.onclick = addTask;
+        taskInput.onkeypress = function(event) {
+            if (event.key === "Enter") { addTask() };
+        };
+
+
+
+        render();
+    </script>
+</body>
+</html>

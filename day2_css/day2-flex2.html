@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>卡片组件 + Flex子项</title>
+    <style>
+        .card-container {
+            display :flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding:20px;
+        }
+        .card {
+            width: 250px;
+            border: 1px solid #ddd;
+            border-radius:8px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card img {
+            width: 100%;
+            border-radius: px;
+        }
+        .card h3 {
+            margin: 10px 0;
+        }
+        .flex-grow-demo {
+            display: flex;
+            background-color: #f5f5f5;
+            margin-top: 30px;
+        }
+        .grow-item {
+            background-color: #4CAF50;
+            color: yellow;
+            padding: 20px;
+            margin: 5px;
+        }
+        .grow1 {
+            flex-grow: 1;
+        }
+        .grow2 {
+            flex-grow: 2;
+        }
+    </style>
+</head>
+<body>
+    <div class="card-container">
+        <div class="card">
+            <img src="http://picsum.photos/250/150?random=1" alt="card 1">
+            <h3>卡片标题1</h3>
+            <p>这是卡片描述,flex布局让卡片自动排列</p>
+        </div>
+        <div class="card">
+            <img src="https://picsum.photos/250/150?random=1" alt="card 2">
+            <h3>卡片标题2</h3>
+            <p>鼠标悬停时有动画效果</p>
+        </div>
+        <div class="card">
+            <img src="http://picsum.photos/250/150?random=1" alt="card 3">
+            <h3>卡片标题3</h3>
+            <p>响应式:窗口缩小时卡片会换行</p>
+        </div>
+    </div>
+    <h3>flex-grow:子项按比例占满剩余空间</h3>
+        <div class="flex-grow-demo">
+            <div class="grow-item grow1">flex-grow:1</div>
+            <div class="grow-item grow2">flex-grow:2-两倍宽</div>
+            <div class="grow-item grow1">flex-grow:1</div>
+        </div>
+</body>
+</html>

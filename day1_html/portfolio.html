@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>我的作品集</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f4f4f4;
+        }
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        nav a {
+            color: white;
+            margin: 0 10px;
+            text-decoration: none;
+        }
+        nav a:hover {
+            text-decoration: underline;
+        }
+        main {
+            max-width: 1100px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+        }
+        section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        .project-grid {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .project-card {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            width: calc(33% - 20px);
+            text-align: center;
+        }
+        .project-card img {
+            max-width: 100%;
+            border-radius: 8px;
+        }
+        form div {
+            margin-bottom: 15px;
+        }
+        label {
+            display: inline-block;
+            width: 80px;
+        }
+        input, textarea {
+            padding: 8px;
+            width: 300px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #2c3e50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        footer {
+            text-align: center;
+            padding: 20px;
+            background-color: #2c3e50;
+            color: white;
+        }
+        @media (max-width: 768px) {
+            .project-card{
+                width: 100%;
+            }
+            input, textarea{
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>张三</h1>
+        <nav>
+            <a href="#">首页</a> | <a href="#">作品</a> | <a href="#">联系</a>
+        </nav>
+    </header>
+
+    <main>
+        <section>
+            <h2>关于我</h2>
+            <p>我是谁谁谁, 正在学习前端开发</p>
+        </section>
+
+        <section>
+            <h2>我的技能</h2>
+            <ul>
+                <li>HTML:熟练</li>
+                <li>CSS:学习中</li>
+                <li>JavaScript:即将开始</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>我的作品</h2>
+            <div class="project-grid">
+                <div class="project-card">
+                    <img src="https://picsum.photos/300/200?random=1" alt="项目1">
+                    <h3>项目一</h3>
+                    <p>个人页面介绍</p>
+                </div>
+                <div class="project-card">
+                    <img src="https://picsum.photos/300/200?random=2" alt="项目2">
+                    <h3>项目二</h3>
+                    <p>用户注册表单</p>
+                </div>
+                <div class="project-card">
+                    <img src="https://picsum.photos/300/200?random=3" alt="项目3">
+                    <h3>项目三</h3>
+                    <p>响应式布局练习</p>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>联系我</h2>
+            <form>
+                <div>
+                    <label>姓名:</label>
+                    <input type="text" placeholder="请输入姓名">
+                </div>
+                <div>
+                    <label>邮箱:</label>
+                    <input type="email" placeholder="请输入邮箱">
+                </div>
+                <div>
+                    <label>留言:</label>
+                    <textarea rows="4" placeholder="请输入留言内容"></textarea>
+                </div>
+                <button type="submit">发送留言</button>
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 我的作品集 | 版权所有</p>
+    </footer>
+</body>
+</html>
