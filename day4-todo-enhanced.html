@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!--匹配手机-->
+    <title>待办事项|本地存储优化版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f4;
+            padding: 30px 20px;
+        }
+        .todo-app {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 25px;
+        }
+        .input-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        .input-row {
+            display: flex;
+            flex: 1;
+            gap: 10px;
+        }
+        #taskInput {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+        #addBtn {
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            padding: 0 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        #addBtn:hover {
+            background-color: #ffd700;
+            color: #2c3e50;
+        }
+        #loadBtn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+            white-space: nowrap;
+        }
+        #loadBtn:hover {
+            background-color: #2950b9;
+        }
+        #loadBtn:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        #cleanAllBtn {
+            background-color: #e67e22;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+        #cleanAllBtn:hover {
+            background-color: #d35400;
+        }
+        .task-list {
+            list-style: none;
+            margin-bottom: 25px;
+        }
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            transition: background-color 0.2s;
+        }
+        .task-item:hover {
+            background-color: #f0f0f0;
+        }
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        .category-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-left: 8px;
+            white-space: nowrap;
+        }
+        .category-work {
+            background-color: #3498db;
+            color: white;
+        }
+        .category-personal {
+            background-color: #2ecc71;
+            color: white;
+        }
+        .category-study {
+            background-color: #e74c3c;
+            color: white;
+        }
+        .task-text {
+            flex: 1;
+            font-size: 16px;
+            cursor: pointer;  /* 提示可以双击编辑 */
+            padding: 4px 2px;
+            border-radius: 6px;
+            transition: background 0.1s;
+        }
+        .task-text:hover {
+            background-color: #e9ecef;
+        }
+        .task-text.completed {
+            text-decoration: line-through;
+            color: #999;
+        }
+        .edit-input {
+            flex: 1;
+            font-size: 16px;
+            padding: 6px 8px;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            outline: none;
+            font-family: inherit;
+            background-color: white;
+            box-shadow: 0 0 0 2px rgba(52,152,219,0.2);
+        }
+        .delete-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+        .delete-btn:hover {
+            background-color: #c0392b;
+        }
+        .filter-bar {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .filter-btn {
+            padding: 8px 16px;
+            border: none;
+            background-color: #e0e0e0;
+            cursor: pointer;
+            border-radius: 8px;
+            margin-right: 5px;
+            transition: all 0.3s;
+        }
+        .filter-btn.active {
+            background-color: #2c3e50;
+            color: white;
+        }
+        .stats {
+            text-align: center;
+            padding-top: 15px;
+            border-top: 2px solid #eee;
+            color: #666;
+            font-weight: bold;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+        @media (max-width: 500px) {
+            .input-area {flex-direction: column;}
+            .input-row {width: 100%;}
+            .button-group {width: 100%;}
+            #addBtn, #loadBtn {flex: 1; padding: 12px 0;}
+        }
+    </style>
+</head>
+<body>
+    <div class="todo-app">
+        <h1>--待办事项--</h1>
+        <div class="input-area">
+             <div class="input-row">
+                <input type="text" id="taskInput" placeholder="写个新任务" autocomplete="off">
+                 <!--增加下拉框-->
+                <select id="categorySelect">
+                    <option value="work">工作</option>
+                    <option value="personal">个人</option>
+                    <option value="study">学习</option>
+                </select>
+                <button id="addBtn">添加</button>
+            </div>
+            <div class="button-group">
+                <button id="loadBtn">加载提示</button>
+            </div>
+        </div>
+        <div class="filter-bar">
+            <button class="filter-btn active" data-filter="all">全部</button>
+            <button class="filter-btn" data-filter="work">工作</button>
+            <button class="filter-btn" data-filter="personal">个人</button>
+            <button class="filter-btn" data-filter="study">学习</button>
+        </div>
+        <ul class="task-list" id="taskList">
+            <!-- 任务会动态添加到这里 -->
+        </ul>
+        <div style="text-align:center; margin-bottom:15px;">
+            <button id="clearCompletedBtn" style="background-color:#e73c3c;
+            color:white;border:none;padding:8px 20px;border-radius:8px;
+            cursor:pointer;">清空已完成</button>
+            <button id="cleanAllBtn">全部删除</button>
+        </div>
+        <div class="task" id="stats"></div>
+    </div>
+
+    <script>
+        let currentFilter = "all";  // 当前筛选状态:all
+
+        let tasks = [];  // 声明tasks数组
+
+        // 加载本地数据:每个任务是{text:任务,completed:false}
+        let saved = localStorage.getItem("myTodos");  // 从本地取文件
+
+        if (saved && saved !== "[]") {  // 如果localStorage有数组且不是空数组
+            try {  // 尝试用json解析
+                tasks = JSON.parse(saved);
+                // 如果没有category字段,,给默认分类work
+                for (let i = 0; i < tasks.length; i++) {
+                    if (!tasks[i].category) {
+                        tasks[i].category = "work";
+                    }
+                }
+                console.log("从localStorage加载数据成功,共" + tasks.length + "条任务");
+            } catch(e) {  // 如果解析失败
+                console.error("解析localStorage数据失败", e)
+                tasks = [  // 解析失败,则使用默认任务
+                    {text: "学习HTML", completed: true, category: "study"},
+                    {text: "学习CSS", completed: true, category: "study"},
+                    {text: "学习JavaScript", completed: true, category: "study"},
+                    {text: "做一个待办应用", completed: false, category: "work"}
+                ];
+            }
+        } else {  // 如果localStorage没有数据或为空数组,就用默认任务
+            tasks = [
+                {text: "学习HTML", completed: true, category: "study"},
+                {text: "学习CSS", completed: true, category: "study"},
+                {text: "学习JavaScript", completed: false, category: "study"},
+                {text: "做一个待办应用", completed: false, category: "work"},
+                {text: "买菜做饭", completed: false, category: "personal"}
+            ];
+        }
+
+        // 获取页面元素
+        let taskInput = document.getElementById("taskInput");
+        let addBtn = document.getElementById("addBtn");
+        let loadBtn = document.getElementById("loadBtn");
+        let taskList = document.getElementById("taskList");
+        let stats = document.getElementById("stats");
+        let categorySelect = document.getElementById("categorySelect");
+
+        function getCategoryClass(category) {  // 定义一个获取类名的函数
+            switch(category) {  // 获取category里的元素
+            case "work": return "category-work";  // 如果是work,返回...
+            case "personal": return "category-personal"; // 如果是个人,返回...
+            case "study": return "category-study"; // 如果是学习,返回...
+            default: return "category-work";  // 如果都是,返回...
+            }
+        }
+
+        function getCategoryText(category) {  // 定义一个获取显示文字的函数
+            switch(category) {  // 获取category的内容
+                case "work": return "工作";  // 如果是work,就返回工作
+                case "personal": return "个人";  // 如果是personal,就返回个人
+                case "study": return "学习";  // 如果是study,就返回学习
+                default: return "其他";  // 如果都不是,就返回其他
+            }
+        }
+
+        function getFilteredTasks() {  // 定义筛选函数
+            if (currentFilter === "all") {  // 如果筛选条件是全部
+                return tasks;  // 就返回整个数组
+            } else {  // 否则,就返回数组里的任务: 筛选任务=筛选条件
+                return tasks.filter(task => task.category === currentFilter);
+            }
+        }
+
+        // 添加任务函数
+        function addTask() {
+            let text = taskInput.value.trim();
+            if (text === "") {
+                alert("请输入任务");
+                return;
+            }
+
+            // 获取当前中的分类
+            let selectCategory = categorySelect.value;
+
+            // 添加到数组
+            tasks.push({
+                text: text,
+                completed: false,
+                category: selectCategory  // 增加分类字段
+
+            });
+
+            taskInput.value="";  // 清空输入框
+            render();  // 重新渲染列表
+        }
+
+        //删除任务函数
+        function deleteTask(index) {
+            tasks.splice(index, 1); // 从数组中删除
+            render();  // 重新渲染
+        }
+
+        //切换(完成/未完成)函数
+        function toggleTask(index) {
+            tasks[index].completed = !tasks[index].completed;
+            render();
+        }
+
+        // 保存编辑:更新任务文本
+        function updateTaskText(index, newText) {
+            let trimmedText = newText.trim(); // 去除新文本首尾空格,赋值给...
+            if (trimmedText === "") {  // 如果新文本为空
+                alert("任务不能为空,编辑未生效");
+                return false;  // 表示未更新
+            }
+            tasks[index].text = trimmedText;  // 否则,更新任务文字
+            return true;  // 更新成功
+        }
+
+        // 核心渲染函数(把数组里的任务画到页面上)
+        function render() {
+            // 清空列表
+            taskList.innerHTML = "";
+
+            // 获取筛选后的任务列表
+            let filteredTasks = getFilteredTasks();
+            let completedCount = 0;
+
+            // 结算总完成数
+            let totalCompleted = 0;
+            for (let i = 0; i < tasks.length; i++) {  // 循环各个任务
+                if (tasks[i].completed) totalCompleted++;  // 如果完成，就加入到总里
+            }
+
+            // 循环筛选后的任务
+            for (let i=0; i<filteredTasks.length; i++) {  // 从第0个开始,只要小于总数,就一直下去
+                let task = filteredTasks[i];
+
+                // 找到这个任务在原数组中的真实索引（用于增删改）
+                let realIndex = tasks.findIndex(t => t === task);
+
+                if (task.completed) {
+                    completedCount++;
+                }
+
+                // 创建li容器
+                let li = document.createElement("li");  // 创建一个li容器
+                li.className = "task-item";  // 类名叫task-item
+
+                // 创建复选框
+                let checkbox = document.createElement("input");  // 创建一个input标签
+                checkbox.type = "checkbox";  // 类型是checkbox
+                checkbox.className = "task-checkbox";  //类名叫task-checkbox
+                checkbox.checked = task.completed;  // 如果任务完成,就标记为完成
+                checkbox.onclick = (function(realIdx) {  // 给复选框绑定一个函数toggle task
+                    return function() {toggleTask(realIdx);}  // 执行第index个任务
+                })(realIndex);
+
+                // 文字span(透明的盒子)
+                let span = document.createElement("span");  // 创建一个span标签
+                span.className = "task-text";  // 起个类名:task-text
+                if (task.completed) {  // 如果这个任务完成了
+                    span.classList.add("completed");  // 就给span加个completed的类
+                }
+                
+
+                // 创建任务文本节点
+                let textNode = document.createTextNode(task.text);  // 从task.text获取文本节点
+                span.appendChild(textNode);  // 将文本节点添加到span里
+                
+                // 创建分类标签
+                let categoryBadge = document.createElement("span");  // 从span获取分类标签
+                categoryBadge.className = "category-badge " + getCategoryClass(task.category);  // 获得标签的类名
+                categoryBadge.innerText = getCategoryText(task.category);  //  获取分类标签的文本内容
+                span.appendChild(categoryBadge);  //  将分类标签添加到span里
+
+                // 新增编辑功能
+                span.ondblclick = (function(idx,currentSpan) {  // 双击span,进入编辑模式
+                    return function(event) {  // 返回立即执行的函数
+                        event.stopPropagation(); // 阻止事件冒泡,避免意外行为
+                        const currentText = tasks[idx].text;  // 获取当前任务文本
+                        currentSpan.style.display = "none";  // 隐藏span
+
+                        const input = document.createElement("input");  // 创建输入框
+                        input.type = "text";
+                        input.value = currentText;
+                        input.className = "edit-input";
+
+                        li.insertBefore(input, currentSpan.nextSibling); // 将input插入到span后面(后面节点的前边)
+                        input.focus();  // input获取焦点
+                        input.select();  // input选中文本
+
+                        // 声明一个保存编辑内容的函数
+                        const saveEdit = () => {  // 声明一个函数,执行一下操作:
+                            const newValue = input.value;  // 把新输入的值付给新值
+                            const updated = updateTaskText(idx, newValue);  // 调用更新函数
+                            if (updated) {  // 如果更新成功
+                                render();  // 就渲染
+                            } else {  // (如果没更新成功)
+                                currentSpan.style.display = "";  // 就恢复原span值
+                                if (input && input.parentNode) {  // (清理战场)如果有新输入,并有父节点
+                                    input.parentNode.removeChild(input);  //  从父节点删除新输入
+                                }
+                            }
+                        };
+
+                        // 按回车键保存
+                        input.onkeypress = function(e) {  // 给input绑定一个按键函数
+                            if (e.key === "Enter") {  // 如果时回车键
+                                e.preventDefault();  //  默认功能失效(翻译:阻止默认)
+                                saveEdit();  // 保存新内容
+                            }
+                        };
+
+                        // 不在输入框时,执行保存行为
+                        input.onblur = function() {  // 输入失去焦点(光标离开输入区域)
+                            saveEdit();  // 保存
+                        }
+
+                        // (可选)
+                        input.onkeydown = function(e) {  // 给input定义一个按键函数
+                            if (e.key === "Escape" ) {  // 如果按键是Escape
+                                e.preventDefault();  // 按键默认功能失效(阻止默认)
+                                currentSpan.style.display = "";  // 恢复原内容
+                                if (input && input.parentNode) {  // 有新内容且有父节点
+                                    input.parentNode.removeChild(input);  // 删除新内容
+                                }
+                            }
+                        };
+                    };
+                })(realIndex, span);
+
+                // 删除按钮
+                let delBtn = document.createElement("button");  //创建删除按钮(删除任务用)
+                delBtn.innerText = "删除";  // 显示删除二字
+                delBtn.className = "delete-btn";  // 创建一个类名,叫delete-ben
+                delBtn.onclick = (function(realIdx) {  // (给删除)绑定一个函数delete task
+                    return function() {deleteTask(realIdx);};  //调用函数,删除第几个任务
+                })(realIndex);
+
+                // 把复选框,文字,删除按钮放到li里,再把li放到任务列表容器
+                li.appendChild(checkbox);
+                li.appendChild(span);
+                li.appendChild(delBtn);
+                taskList.appendChild(li);
+
+            }
+
+            // 更新统计信息
+            let filteredCompleted = filteredTasks.filter(t => t.completed).length;
+            stats.innerText = `当前显示：${filteredTasks.length}项(已完成:${filteredCompleted}) | 总共:${tasks.length} 已完成:${totalCompleted}`;
+
+            // 保存到localStorage
+            localStorage.setItem("myTodos", JSON.stringify(tasks));
+        }
+
+        // 清除已完成任务:保留未完成的任务
+        function clearCompleted() {  
+            let newTasks = [];  // 建立一个空数组
+            for (let i=0; i<tasks.length; i++) {  // 从头开始遍历
+                if (!tasks[i].completed) {  // 如果第i个没完成
+                    newTasks.push(tasks[i]);}  // 就加入到新数组里
+            }
+            tasks = newTasks;  // 旧任务换成新数组
+            render();  //刷新一下
+        }
+
+        function cleanAllTasks() {
+            if (confirm("确定要删除所有任务吗？此操作不可撤销")) {  // 如果确认
+                tasks = [];  // 清空
+                render();  // 重新渲染
+            }
+        }
+
+        function setFilter(filter) {  // 定义一个筛选条件的函数
+            currentFilter = filter;  // 将传入的filter参数保存到全局变量中
+            let filterBtns = document.querySelectorAll('.filter-btn');  // 获取所有按钮
+            filterBtns.forEach(btn => {  // 遍历每个按钮
+                if (btn.getAttribute('data-filter') === filter) {  // 如果按钮=筛选条件
+                    btn.classList.add('active');  // 将激活样式添加到按钮
+                } else {  // 否则
+                    btn.classList.remove('active');  // 移除激活样式
+                }
+            });
+            render();  // 重新渲染页面
+        }
+
+        // 加载示例任务
+        async function loadSampleTask() {
+            // API地址:JSONPlaceholder提供的待办事项接口
+            const apiUrl = 'https://jsonplaceholder.typicode.com/todos';
+
+            // 在加载前先清空输入框
+            taskInput.value = '';
+
+            // 显示加载状态,提升用户体验(禁用按钮,避免重复点击)
+            const originalBtnText = loadBtn.innerText; // 用常量接受加载按钮原文字
+            loadBtn.innerText = '加载中...';  // 让加载按钮显示加载中
+            loadBtn.disabled = true;  // 加载按钮不能按
+
+            try {
+                // 发起fetch请求,获取远程数据
+                const response = await fetch(apiUrl);  // 获取数据存到response中
+
+                // 检查响应是否成功
+                if (!response.ok) {  // 如果没反应
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }  // 抛出错误,并报告类型
+
+                // (如果正确)解析JSON数据
+                const data = await response.json();  // 获得json的数据后
+
+                // 确保返回的数据是数组,然后去前5条
+                if (Array.isArray(data) && data.length > 0) {
+                    const sampleTasks = data.slice(0, 5);
+                    const categories = ["work", "personal", "study"]; // 为任务随机分配分类
+
+                    // 使用for循环遍历每条数据,添加到task中
+                    for (let i = 0; i < sampleTasks.length; i++) {
+                        const item = sampleTasks[i];  // 遍历出来后先放到item里
+                        let assignedCategory = categories[i % categories.length];  // 从categories里根据索引i循环一个类别,赋值给...
+                        tasks.push({ // push 追加
+                            text: item.title,  // 用api返回的title作为任务文本
+                            completed: item.completed,  // 用api返回的comp...状态
+                            category: assignedCategory  // 新增字段
+                        });
+                    }
+
+                    // 显示成功加载的提示(非阻塞式,控制台输出+轻提示)
+                    console.log(`成功加载${sampleTasks.length}条示例任务,当前总任务数:${tasks.length}`);
+
+                    // 通过改变按钮文字短暂提示(简单的成功反馈,不打扰用户体验),然后恢复
+                    loadBtn.innerText = '加载成功';
+                    setTimeout(() => {  // 设置超时1500毫秒后执行  ()=> 的代码块
+                        if (loadBtn) loadBtn.innerText = originalBtnText;
+                    }, 1500);  // 如果loadBtn存在,就把原来的文字显示出来
+
+                    //重新渲染界面,显示新添加的任务
+                    render();
+                } else {
+                    // 数据格式异常处理
+                    console.warn('API 返回的数据格式异常');
+                    alert('获取的数据格式有误，无法加载示例任务');
+                    loadBtn.innerText = originalBtnText; // 显示原来的文本
+                }
+            } catch(error) {
+                // 出现网络错误或其他异常，的处理
+                console.error('加载任务失败：', error);
+                alert(`加载失败:${error.message}\n请检查网络连接后重试`);
+                loadBtn.innerText = originalBtnText;
+
+            } finally {
+                // 恢复按钮状态（如果还没有恢复文字）
+                if (loadBtn.innerText !== originalBtnText && loadBtn.innerText !== '加载成功') {
+                    loadBtn.innerText = originalBtnText;  // 如果加载按钮≠原文字，并加载不成功，就显示原文字
+                }
+                loadBtn.disabled = false;  // 最终关闭按钮的禁用功能（恢复）
+            }
+        }
+
+        // 获取清空按钮并绑定事件
+        let clearBtn = document.getElementById("clearCompletedBtn");  // 获取清空按钮
+        if (clearBtn) {  // 如果按钮存在
+            clearBtn.onclick = clearCompleted;  // 清空按钮就绑定:清除已完成任务函数
+        }
+
+
+        // 获取全部删除按钮，并绑定事件
+        let cleanAllBtn = document.getElementById("cleanAllBtn");
+        if(cleanAllBtn) {
+            cleanAllBtn.onclick = cleanAllTasks;
+        }
+
+        // 添加按钮,绑定add task
+        addBtn.onclick = addTask;
+
+        //加载示例按钮,绑定loadSampleTask事件
+        if (loadBtn) {
+            loadBtn.onclick = loadSampleTask;
+        }
+
+        // 回车添加任务
+        taskInput.onkeypress = function(event) {
+            if (event.key === "Enter") { addTask() };
+        };
+
+        let filterBtns = document.querySelectorAll('.filter-btn');  // 让filter获取class名为filter-btn的元素
+        filterBtns.forEach(btn => {  // 对每个按钮执行如下操作
+            btn.onclick = function() {  // 设置按钮的点击事件
+                let filterValue = this.getAttribute('data-filter');  // 获取按钮上data-filter属性的值
+                setFilter(filterValue);  // 调用这个函数
+            }
+        });
+
+        // 初始渲染页面
+        render();
+    </script>
+</body>
+</html>
